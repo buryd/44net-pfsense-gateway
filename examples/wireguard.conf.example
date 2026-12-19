@@ -1,0 +1,18 @@
+# Example only. Replace every value.
+# Prefer generating the private key on pfSense and pasting the public key into
+# 44Net Connect, so the private key never leaves the firewall.
+#
+# The tunnel Address is a /32 even if a Connect screen shows a larger prefix.
+# AllowedIPs is 0.0.0.0/0 so this gateway can carry replies to Internet clients.
+
+[Interface]
+PrivateKey = REPLACE_WITH_PFSENSE_PRIVATE_KEY
+Address = 44.60.12.1/32
+MTU = 1380
+
+[Peer]
+PublicKey = REPLACE_WITH_CONNECT_POP_PUBLIC_KEY
+Endpoint = pop.example.44net.cloud:51820
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25
+# PresharedKey = REPLACE_ONLY_IF_CONNECT_ISSUED_ONE

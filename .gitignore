@@ -1,0 +1,27 @@
+# Secrets and live tunnel material
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+secrets/
+private/
+wireguard/*.conf
+!examples/wireguard.conf.example
+*private*key*
+*preshared*
+
+# pfSense / Proxmox backups that may contain keys
+config-*.xml
+*.xml.bak
+pfsense-config*.xml
+vzdump-*.vma*
+vzdump-*.tar*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
