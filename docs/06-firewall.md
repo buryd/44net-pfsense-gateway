@@ -32,7 +32,7 @@ Create these aliases first under **Firewall > Aliases**.
 | `LAN44_NET` | Network | Routed subnet, for example `44.60.12.8/29` |
 | `LAN44_HOSTS` | Hosts | Published host addresses |
 | `RFC1918` | Networks | `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` |
-| `MGMT_ADMINS` | Hosts or network | Management workstations |
+| `MGMT_ADMINS` | Hosts or network | Management workstations on `192.168.1.0/24` |
 | `WEB44` | Host | Example published host, `44.60.12.14` |
 
 Add one host alias per published machine if that is clearer than a single list.

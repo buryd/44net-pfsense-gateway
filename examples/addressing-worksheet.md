@@ -16,12 +16,14 @@ Copy this page into a private note. Do not commit the filled-in copy if it conta
 
 | Field | Value |
 | --- | --- |
+| Home router | `192.168.0.1` |
+| Home LAN | `192.168.0.0/24` |
 | WAN bridge | |
-| WAN address / DHCP | |
-| WAN gateway | |
+| WAN address / DHCP | DHCP from `192.168.0.1` |
+| WAN gateway | `192.168.0.1` |
 | MGMT bridge | |
-| MGMT subnet | |
-| pfSense MGMT address | |
+| MGMT subnet | `192.168.1.0/24` |
+| pfSense MGMT address | `192.168.1.1/24` |
 | Admin workstation | |
 
 ## 44Net Connect

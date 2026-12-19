@@ -8,7 +8,7 @@ Use a LAN44 test host and a second Internet vantage point that is not on your un
 
 | Check | Where | Expected result |
 | --- | --- | --- |
-| WAN is up | Status > Interfaces | Address and gateway present |
+| WAN is up | Status > Interfaces | Address on `192.168.0.0/24`, gateway `192.168.0.1` |
 | DNS works on the firewall | Diagnostics > DNS Lookup | Connect endpoint resolves |
 | WireGuard handshake | Status > WireGuard | Recent handshake time |
 | Connect dashboard | Tunnel page | Tunnel connected |

@@ -6,7 +6,7 @@ Start with the earliest failing check in [Verification](07-verification.md). Cha
 
 | Symptom | What to check |
 | --- | --- |
-| No handshake | WAN default route, DNS, endpoint host and port, keepalive |
+| No handshake | WAN has a `192.168.0.0/24` address, can ping `192.168.0.1`, DNS works, endpoint host and port match, keepalive is set |
 | Handshake then drop | NAT timeout on the underlay router; confirm keepalive is `25` or the Connect value |
 | Peer rejected | Public keys swapped, pre-shared key mismatch, Connect still showing the old gateway public key |
 | Works on a laptop, fails on pfSense | **Dynamic Endpoint** still checked, or the tunnel address was entered as `/24` instead of `/32` |

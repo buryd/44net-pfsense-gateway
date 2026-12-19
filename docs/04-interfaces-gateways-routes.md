@@ -16,7 +16,7 @@ Use the [worked example](../examples/worked-example.md) if you want numeric valu
 Do this before you assign the WireGuard interface.
 
 1. Open **System > Routing > Gateways**.
-2. Set **Default Gateway IPv4** to the WAN gateway, not **Automatic**.
+2. Set **Default Gateway IPv4** to the WAN gateway, not **Automatic**. On this site that gateway is the home router, `192.168.0.1`.
 3. If you use IPv6, set the IPv6 default gateway explicitly as well.
 4. Save and apply.
 

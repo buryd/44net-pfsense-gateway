@@ -24,10 +24,13 @@ Create the Portal account first and verify the callsign. Connect uses the same P
 ## Lab and network requirements
 
 - Proxmox VE node with enough capacity for a firewall VM
+- Home Internet router at `192.168.0.1`, serving `192.168.0.0/24`
 - Internet access from that node, including during pfSense installation if you use the Netgate Installer
-- Outbound UDP from the WAN underlay to the Connect endpoint (commonly UDP `51820`, but use the port in your Connect config)
+- Outbound UDP from the home LAN to the Connect endpoint (commonly UDP `51820`, but use the port in your Connect config)
 - Ability to reach the pfSense GUI from a management workstation
 - Optional: a spare physical NIC if physical machines, not only VMs, will join LAN44
+
+The home router NATs `192.168.0.0/24` to the ISP. pfSense WAN joins that same LAN as a DHCP client. Do not give MGMT or LAN44 an address in `192.168.0.0/24`. pfSense cannot route two interfaces on the same subnet, and the 44Net LAN must stay off the home network.
 
 Recommended pfSense VM size for a small gateway:
 
@@ -69,11 +72,14 @@ From your lab:
 
 | Item | Example | Used for |
 | --- | --- | --- |
-| WAN bridge | `vmbr0` or `vmbr1` | pfSense WAN |
-| MGMT bridge and subnet | `vmbr0`, `192.168.10.0/24` | pfSense administration |
+| Home router | `192.168.0.1` | WAN default gateway |
+| Home LAN | `192.168.0.0/24` | Underlay for WAN, Proxmox, and home PCs |
+| WAN bridge | `vmbr0` or `vmbrWAN` | pfSense WAN on the home LAN |
+| WAN addressing | DHCP from `192.168.0.1` | Underlay |
+| MGMT bridge and subnet | `vmbrMGMT`, `192.168.1.0/24` | pfSense administration |
+| pfSense MGMT address | `192.168.1.1/24` | GUI and SSH |
 | LAN44 bridge | `vmbr44` | 44Net hosts |
-| WAN addressing | DHCP or static | Underlay |
-| Management workstation address | `192.168.10.20` | GUI access |
+| Management workstation address | `192.168.1.20` | GUI access from MGMT |
 
 ## Decisions to make now
 

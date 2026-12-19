@@ -48,12 +48,12 @@ That is different from a single-device tunnel, where one machine holds one `/32`
 
 | pfSense name | Purpose | Address type |
 | --- | --- | --- |
-| WAN | Reach the Connect endpoint and keep the tunnel alive | DHCP or static from the underlay |
-| MGMT | pfSense GUI and SSH | RFC1918 |
+| WAN | Reach the Connect endpoint and keep the tunnel alive | DHCP on the home LAN `192.168.0.0/24`, gateway `192.168.0.1` |
+| MGMT | pfSense GUI and SSH | `192.168.1.0/24` |
 | LAN44 | Default gateway for 44Net hosts | First usable address of the routed subnet |
 | WG44NET | Assigned WireGuard tunnel | Connect tunnel IPv4 `/32` |
 
-WAN is an underlay. It carries encrypted WireGuard packets to the Connect endpoint. It is not the public path that Internet clients use to reach LAN hosts.
+WAN is an underlay. On this site it is a DHCP client on the home LAN behind `192.168.0.1`. It carries encrypted WireGuard packets through the home router's NAT to the Connect endpoint. It is not the public path that Internet clients use to reach LAN hosts. MGMT stays on `192.168.1.0/24` so administration does not share the home LAN subnet with WAN.
 
 ## Address plan inside the routed subnet
 

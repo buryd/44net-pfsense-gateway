@@ -10,11 +10,11 @@ Use names that match your node. This guide uses:
 
 | Bridge | Purpose | Bridge ports | MTU |
 | --- | --- | --- | --- |
-| `vmbrWAN` | pfSense WAN underlay | Physical NIC toward the ISP or lab router | `1500`, or the underlay MTU |
-| `vmbrMGMT` | pfSense administration | Management NIC or the existing Proxmox LAN bridge | `1500` |
+| `vmbrWAN` | pfSense WAN on the home LAN | Physical NIC toward the home router at `192.168.0.1` | `1500` |
+| `vmbrMGMT` | pfSense administration on `192.168.1.0/24` | Isolated bridge, or a spare NIC | `1500` |
 | `vmbr44` | 44Net LAN | Empty if only VMs will join; otherwise a spare physical NIC | Same as the Connect tunnel MTU |
 
-If Proxmox already uses `vmbr0` for management and Internet, you can attach WAN and MGMT to existing bridges. Keep LAN44 on its own bridge so 44Net hosts are not mixed with the underlay.
+The home router is `192.168.0.1`. Proxmox itself is usually already on `192.168.0.0/24`. Attach WAN to that same home-LAN bridge, often `vmbr0`. Keep MGMT on `192.168.1.0/24` and LAN44 on `vmbr44`. WAN and MGMT must not share `192.168.0.0/24`.
 
 Create `vmbr44`:
 
@@ -63,8 +63,8 @@ Installer screens can vary slightly by release. Follow the console prompts in th
 1. Start the VM and open **Console**.
 2. Accept the license and choose **Install**.
 3. Assign WAN to the first VirtIO NIC, `vtnet0`, which is attached to the WAN bridge.
-4. Configure WAN as DHCP, static, or PPPoE to match the underlay.
-5. Assign LAN to the second VirtIO NIC, `vtnet1`. In the three-NIC design this NIC becomes MGMT after install. The factory LAN address `192.168.1.1/24` is temporary.
+4. Configure WAN as a DHCP client. The home router at `192.168.0.1` will lease an address on `192.168.0.0/24` and become the WAN gateway.
+5. Assign LAN to the second VirtIO NIC, `vtnet1`. In the three-NIC design this NIC becomes MGMT after install. Keep the factory LAN address `192.168.1.1/24`. That subnet does not overlap the home LAN.
 6. Confirm the network configuration and wait for the installer to reach the Internet.
 7. If the installer reports that the VM is not eligible for Plus, choose **Install CE**, or attach a Plus subscription if you have one.
 8. Choose ZFS and GPT unless you have a reason to use UFS.
@@ -89,20 +89,20 @@ If the installer already assigned WAN and LAN, use the console menu option to as
 
 Three-NIC design:
 
-1. Attach a workstation to `vmbrMGMT`, or route to the temporary LAN.
-2. If LAN is still `192.168.1.1/24`, browse to `https://192.168.1.1`.
+1. Attach a workstation to `vmbrMGMT`. A PC that only has an address on `192.168.0.0/24` cannot reach `192.168.1.1` unless you add a second NIC or use the Proxmox console.
+2. Browse to `https://192.168.1.1`.
 3. Log in with the factory credentials and change the password immediately.
-4. Complete the setup wizard: hostname `gw44.localdomain` or your own name, timezone, and WAN settings.
-5. Leave LAN at `192.168.1.1/24` until MGMT is confirmed, or change LAN to the MGMT subnet now if that is your management plan.
+4. Complete the setup wizard: hostname `gw44.localdomain` or your own name, timezone, and WAN as DHCP from the home router.
+5. Leave LAN at `192.168.1.1/24`.
 
 Then make MGMT the administrative network:
 
 1. Open **Interfaces > LAN** if LAN is the management NIC.
 2. Rename it to `MGMT`.
-3. Set a static address on the management subnet, for example `192.168.10.1/24`.
+3. Keep the static address `192.168.1.1/24`.
 4. Save and apply.
-5. Reconnect the workstation to the new MGMT address.
-6. Open **Services > DHCP Server**, select the MGMT tab, and enable a small management pool if workstations need DHCP. Keep this pool on RFC1918 space.
+5. Confirm **Status > Interfaces** shows WAN with a `192.168.0.0/24` address and gateway `192.168.0.1`.
+6. Open **Services > DHCP Server**, select the MGMT tab, and enable a small pool such as `192.168.1.100`–`192.168.1.150` if the management workstation needs DHCP.
 
 Two-NIC design: stay on `https://192.168.1.1` until the LAN44 cutover in document 4. Perform later GUI work from a host on that temporary LAN, or from the Proxmox console plus a temporary port-forward if you must.
 
@@ -124,15 +124,16 @@ Complete these before WireGuard:
 
 From the pfSense GUI:
 
-1. **Status > Interfaces:** WAN is up and has an address.
-2. **Diagnostics > Ping:** ping `1.1.1.1` with source WAN.
+1. **Status > Interfaces:** WAN is up with an address on `192.168.0.0/24`.
+2. **Diagnostics > Ping:** ping `192.168.0.1` with source WAN, then ping `1.1.1.1` with source WAN.
 3. **Diagnostics > DNS Lookup:** resolve the Connect endpoint hostname after you have it. Until then, resolve `connect.44net.cloud`.
 
 Do not continue until WAN can reach the Internet and resolve public names. The tunnel depends on that underlay.
 
 ## 1.9 What you should have now
 
-- A running pfSense VM with WAN online
+- A running pfSense VM with WAN on `192.168.0.0/24` and gateway `192.168.0.1`
+- MGMT at `192.168.1.1/24`, reachable from a workstation on `vmbrMGMT`
 - A management path that will survive the LAN44 cutover
 - `vmbr44` created, with MTU ready for the tunnel
 - WireGuard and QEMU Guest Agent installed

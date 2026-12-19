@@ -7,6 +7,7 @@ Use this page as the ordered runbook. Each step points at the detailed document.
 - [ ] Read [How the gateway works](docs/how-it-works.md)
 - [ ] Confirm license, Portal, and lab requirements in [Prerequisites](docs/prerequisites.md)
 - [ ] Start the [addressing worksheet](examples/addressing-worksheet.md)
+- [ ] Confirm the home router is `192.168.0.1` and the home LAN is `192.168.0.0/24`
 
 ## Build
 

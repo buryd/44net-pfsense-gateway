@@ -53,10 +53,10 @@ Internet clients
         |
         |  WireGuard
         v
-+------------------+     WAN underlay      +------------------+
-| pfSense gateway  | <------------------> | ISP / home router|
-|  WG44NET  /32    |                      +------------------+
-|  LAN44    subnet |
++------------------+     WAN underlay      +----------------------+
+| pfSense gateway  | <------------------> | Home router          |
+|  WG44NET  /32    |   192.168.0.0/24     | 192.168.0.1          |
+|  LAN44    subnet |                      +----------------------+
 +--------+---------+
          |
          |  public 44Net DHCP
@@ -64,10 +64,12 @@ Internet clients
    LAN hosts / VMs / radios
 ```
 
+This site sits behind a home router at `192.168.0.1`. The home LAN is `192.168.0.0/24`. pfSense WAN is a DHCP client on that LAN. The WireGuard tunnel runs through the home router's NAT.
+
 The recommended VM has three virtual NICs:
 
-1. **WAN** — Internet underlay. The tunnel can run behind NAT or CGNAT.
-2. **MGMT** — RFC1918 network used only to administer pfSense.
+1. **WAN** — DHCP on `192.168.0.0/24`, default gateway `192.168.0.1`.
+2. **MGMT** — `192.168.1.0/24`, used only to administer pfSense. This subnet stays separate from the home LAN.
 3. **LAN44** — the routed 44Net subnet.
 
 A two-NIC design (WAN + LAN44) is documented as a fallback. Keep Proxmox console access available if you use it.
